@@ -148,10 +148,12 @@ public class MainGUI extends JFrame {
         menu.setForeground(ColorConstants.BLACK);
         
         JMenuItem logoutItem = new JMenuItem("Cerrar Sesión");
+        logoutItem.setForeground(ColorConstants.BLACK);
         logoutItem.addActionListener(e -> logout());
         menu.add(logoutItem);
         
         JMenuItem exitItem = new JMenuItem("Salir");
+        exitItem.setForeground(ColorConstants.BLACK);
         exitItem.addActionListener(e -> System.exit(0));
         menu.add(exitItem);
         
@@ -183,6 +185,8 @@ public class MainGUI extends JFrame {
         
         JTextField txtUsername = new JTextField(20);
         txtUsername.setFont(new Font("Arial", Font.PLAIN, 14));
+        txtUsername.setForeground(ColorConstants.BLACK);
+        txtUsername.setBackground(ColorConstants.WHITE);
         txtUsername.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(ColorConstants.PRIMARY_BLUE),
                 BorderFactory.createEmptyBorder(5, 5, 5, 5)));
@@ -193,6 +197,8 @@ public class MainGUI extends JFrame {
         
         JPasswordField txtPassword = new JPasswordField(20);
         txtPassword.setFont(new Font("Arial", Font.PLAIN, 14));
+        txtPassword.setForeground(ColorConstants.BLACK);
+        txtPassword.setBackground(ColorConstants.WHITE);
         txtPassword.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(ColorConstants.PRIMARY_BLUE),
                 BorderFactory.createEmptyBorder(5, 5, 5, 5)));
@@ -371,10 +377,20 @@ public class MainGUI extends JFrame {
     
     private void showAddPaintingDialog(DefaultTableModel tableModel) {
         JTextField txtAuthor = new JTextField();
+        txtAuthor.setForeground(ColorConstants.BLACK);
+        txtAuthor.setBackground(ColorConstants.WHITE);
         JTextField txtPeriod = new JTextField();
+        txtPeriod.setForeground(ColorConstants.BLACK);
+        txtPeriod.setBackground(ColorConstants.WHITE);
         JTextField txtValue = new JTextField();
+        txtValue.setForeground(ColorConstants.BLACK);
+        txtValue.setBackground(ColorConstants.WHITE);
         JTextField txtStyle = new JTextField();
+        txtStyle.setForeground(ColorConstants.BLACK);
+        txtStyle.setBackground(ColorConstants.WHITE);
         JTextField txtTechnique = new JTextField();
+        txtTechnique.setForeground(ColorConstants.BLACK);
+        txtTechnique.setBackground(ColorConstants.WHITE);
         
         Object[] message = {
             "Autor:", txtAuthor,
@@ -401,10 +417,20 @@ public class MainGUI extends JFrame {
     
     private void showAddSculptureDialog(DefaultTableModel tableModel) {
         JTextField txtAuthor = new JTextField();
+        txtAuthor.setForeground(ColorConstants.BLACK);
+        txtAuthor.setBackground(ColorConstants.WHITE);
         JTextField txtPeriod = new JTextField();
+        txtPeriod.setForeground(ColorConstants.BLACK);
+        txtPeriod.setBackground(ColorConstants.WHITE);
         JTextField txtValue = new JTextField();
+        txtValue.setForeground(ColorConstants.BLACK);
+        txtValue.setBackground(ColorConstants.WHITE);
         JTextField txtStyle = new JTextField();
+        txtStyle.setForeground(ColorConstants.BLACK);
+        txtStyle.setBackground(ColorConstants.WHITE);
         JTextField txtMaterial = new JTextField();
+        txtMaterial.setForeground(ColorConstants.BLACK);
+        txtMaterial.setBackground(ColorConstants.WHITE);
         
         Object[] message = {
             "Autor:", txtAuthor,
@@ -431,8 +457,14 @@ public class MainGUI extends JFrame {
     
     private void showAddOtherObjectDialog(DefaultTableModel tableModel) {
         JTextField txtAuthor = new JTextField();
+        txtAuthor.setForeground(ColorConstants.BLACK);
+        txtAuthor.setBackground(ColorConstants.WHITE);
         JTextField txtPeriod = new JTextField();
+        txtPeriod.setForeground(ColorConstants.BLACK);
+        txtPeriod.setBackground(ColorConstants.WHITE);
         JTextField txtValue = new JTextField();
+        txtValue.setForeground(ColorConstants.BLACK);
+        txtValue.setBackground(ColorConstants.WHITE);
         
         Object[] message = {
             "Autor:", txtAuthor,
@@ -684,6 +716,8 @@ public class MainGUI extends JFrame {
         }
         
         JTextField txtFee = new JTextField();
+        txtFee.setForeground(ColorConstants.BLACK);
+        txtFee.setBackground(ColorConstants.WHITE);
         
         Object[] message = {
             "Obra:", cmbArtwork,
@@ -795,7 +829,11 @@ public class MainGUI extends JFrame {
         JButton btnAdd = createBlueButton("Agregar Museo");
         btnAdd.addActionListener(e -> {
             JTextField txtName = new JTextField();
+            txtName.setForeground(ColorConstants.BLACK);
+            txtName.setBackground(ColorConstants.WHITE);
             JTextField txtAddress = new JTextField();
+            txtAddress.setForeground(ColorConstants.BLACK);
+            txtAddress.setBackground(ColorConstants.WHITE);
             
             Object[] message = {
                 "Nombre:", txtName,
