@@ -1,0 +1,448 @@
+@startuml MuseoManagementSystem
+skinparam packageStyle rectangle
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam arrowColor #000000
+skinparam classBorderColor #000000
+skinparam nodeBackgroundColor #F5F5F5
+skinparam componentBackgroundColor #F5F5F5
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam rectangleBorderColor #000000
+skinparam usecaseBackgroundColor #FFFFFF
+skinparam usecaseBorderColor #000000
+
+title Diagrama de Arquitectura - Sistema de Gestión de Museo
+
+' ============================================
+' PAQUETE MODEL - Entidades del Dominio
+' ============================================
+package "model" #DDDDDD {
+    
+    package "enums" #FFFFFF {
+        enum UserRole {
+            DIRECTOR
+            CHIEF_RESTORER
+            CATALOG_MANAGER
+            VISITOR
+        }
+        
+        enum ArtworkStatus {
+            EXHIBITED
+            IN_RESTORATION
+            LOANED
+            DADA_DE_BAJA
+        }
+        
+        enum LoanStatus {
+            PENDING
+            ACTIVE
+            COMPLETED
+            CANCELLED
+        }
+    }
+    
+    abstract class Artwork {
+        -id: String
+        -author: String
+        -period: String
+        -economicValue: double
+        -creationDate: LocalDate
+        -entryDate: LocalDate
+        -status: ArtworkStatus
+        -restorationHistory: List<Restoration>
+        +getId(): String
+        +getAuthor(): String
+        +setAuthor(author: String): void
+        +getEconomicValue(): double
+        +setEconomicValue(value: double): void
+        +getStatus(): ArtworkStatus
+        +setStatus(status: ArtworkStatus): void
+        +getRestorationHistory(): List<Restoration>
+        +addRestoration(restoration: Restoration): void
+        +needsRestoration(): boolean
+        +getArtworkType(): String {abstract}
+    }
+    
+    class Painting extends Artwork {
+        -style: String
+        -technique: String
+        +getStyle(): String
+        +setStyle(style: String): void
+        +getTechnique(): String
+        +setTechnique(technique: String): void
+        +getArtworkType(): String
+    }
+    
+    class Sculpture extends Artwork {
+        -style: String
+        -material: String
+        +getStyle(): String
+        +setStyle(style: String): void
+        +getMaterial(): String
+        +setMaterial(material: String): void
+        +getArtworkType(): String
+    }
+    
+    class OtherObject extends Artwork {
+        +getArtworkType(): String
+    }
+    
+    class User {
+        -id: String
+        -username: String
+        -password: String
+        -role: UserRole
+        +getId(): String
+        +getUsername(): String
+        +setUsername(username: String): void
+        +getPassword(): String
+        +getRole(): UserRole
+        +setRole(role: UserRole): void
+    }
+    
+    class Museum {
+        -id: String
+        -name: String
+        -address: String
+        +getId(): String
+        +getName(): String
+        +setName(name: String): void
+        +getAddress(): String
+        +setAddress(address: String): void
+        +equals(o: Object): boolean
+        +hashCode(): int
+    }
+    
+    class Room {
+        -id: String
+        -name: String
+        -artworks: List<Artwork>
+        +getId(): String
+        +getName(): String
+        +setName(name: String): void
+        +getArtworks(): List<Artwork>
+        +addArtwork(artwork: Artwork): void
+        +removeArtwork(artwork: Artwork): void
+    }
+    
+    class Loan {
+        -id: String
+        -artworkId: String
+        -targetMuseum: Museum
+        -fee: double
+        -loanPeriodStart: LocalDate
+        -loanPeriodEnd: LocalDate
+        -status: LoanStatus
+        -requestDate: LocalDate
+        +getId(): String
+        +getArtworkId(): String
+        +getTargetMuseum(): Museum
+        +getFee(): double
+        +getStatus(): LoanStatus
+        +setStatus(status: LoanStatus): void
+    }
+    
+    class Restoration {
+        -id: String
+        -typeOfRestoration: String
+        -startDate: LocalDate
+        -endDate: LocalDate
+        -artworkId: String
+        +getId(): String
+        +getTypeOfRestoration(): String
+        +setTypeOfRestoration(type: String): void
+        +getStartDate(): LocalDate
+        +setStartDate(date: LocalDate): void
+        +getEndDate(): LocalDate
+        +setEndDate(date: LocalDate): void
+        +getArtworkId(): String
+    }
+}
+
+' ============================================
+' RELACIONES DE HERENCIA - Paquete Model
+' ============================================
+Artwork <|-- Painting
+Artwork <|-- Sculpture
+Artwork <|-- OtherObject
+Artwork *-- "0..*" Restoration : contains
+
+' ============================================
+' PAQUETE REPOSITORY - Patrón Repository
+' ============================================
+package "repository" #DDDDDD {
+    
+    interface ArtworkRepository {
+        +save(artwork: Artwork): void
+        +update(artwork: Artwork): void
+        +delete(id: String): void
+        +findById(id: String): Optional<Artwork>
+        +findAll(): List<Artwork>
+        +findByStatus(status: ArtworkStatus): List<Artwork>
+        +findAllNeedingRestoration(): List<Artwork>
+    }
+    
+    class InMemoryArtworkRepository implements ArtworkRepository {
+        -storage: Map<String, Artwork>
+    }
+    
+    interface UserRepository {
+        +save(user: User): void
+        +update(user: User): void
+        +delete(id: String): void
+        +findById(id: String): Optional<User>
+        +findAll(): List<User>
+        +findByUsername(username: String): Optional<User>
+    }
+    
+    class InMemoryUserRepository implements UserRepository {
+        -storage: Map<String, User>
+    }
+    
+    interface MuseumRepository {
+        +save(museum: Museum): void
+        +update(museum: Museum): void
+        +delete(id: String): void
+        +findById(id: String): Optional<Museum>
+        +findAll(): List<Museum>
+    }
+    
+    class InMemoryMuseumRepository implements MuseumRepository {
+        -storage: Map<String, Museum>
+    }
+    
+    interface LoanRepository {
+        +save(loan: Loan): void
+        +update(loan: Loan): void
+        +delete(id: String): void
+        +findById(id: String): Optional<Loan>
+        +findAll(): List<Loan>
+        +findByArtworkId(artworkId: String): List<Loan>
+    }
+    
+    class InMemoryLoanRepository implements LoanRepository {
+        -storage: Map<String, Loan>
+    }
+    
+    interface RoomRepository {
+        +save(room: Room): void
+        +update(room: Room): void
+        +delete(id: String): void
+        +findById(id: String): Optional<Room>
+        +findAll(): List<Room>
+        +findByName(name: String): Optional<Room>
+    }
+    
+    class InMemoryRoomRepository implements RoomRepository {
+        -storage: Map<String, Room>
+    }
+}
+
+' ============================================
+' RELACIONES REPOSITORY
+' ============================================
+ArtworkRepository <|.. InMemoryArtworkRepository
+UserRepository <|.. InMemoryUserRepository
+MuseumRepository <|.. InMemoryMuseumRepository
+LoanRepository <|.. InMemoryLoanRepository
+RoomRepository <|.. InMemoryRoomRepository
+
+' ============================================
+' PAQUETE SERVICE - Lógica de Negocio
+' ============================================
+package "service" #DDDDDD {
+    
+    interface ArtworkService {
+        +addPainting(...): void
+        +addSculpture(...): void
+        +addOtherObject(...): void
+        +updateArtwork(artwork: Artwork): void
+        +deleteArtwork(id: String): void
+        +findArtworkById(id: String): Artwork
+        +getAllArtworks(): List<Artwork>
+        +getArtworksByStatus(status: ArtworkStatus): List<Artwork>
+        +bajaArtwork(id: String): void
+        +getArtworksDadosDeBaja(): List<Artwork>
+    }
+    
+    class ArtworkServiceImpl implements ArtworkService {
+        -artworkRepository: ArtworkRepository
+    }
+    
+    interface RestorationService {
+        +startRestoration(artworkId: String, type: String, needsExpert: boolean): void
+        +completeRestoration(artworkId: String, endDate: LocalDate): void
+        +getRestorationHistory(artworkId: String): List<Restoration>
+        +processAutomaticRestorations(): void
+    }
+    
+    class RestorationServiceImpl implements RestorationService {
+        -artworkRepository: ArtworkRepository
+        -loanRepository: LoanRepository
+    }
+    
+    interface LoanService {
+        +requestLoan(artworkId: String, museumId: String, fee: double, startDate: LocalDate, endDate: LocalDate): void
+        +completeLoan(loanId: String): void
+        +getAllLoans(): List<Loan>
+    }
+    
+    class LoanServiceImpl implements LoanService {
+        -loanRepository: LoanRepository
+        -artworkRepository: ArtworkRepository
+        -museumRepository: MuseumRepository
+    }
+    
+    interface MuseumService {
+        +addMuseum(name: String, address: String): void
+        +getAllMuseums(): List<Museum>
+    }
+    
+    class MuseumServiceImpl implements MuseumService {
+        -museumRepository: MuseumRepository
+    }
+    
+    interface RoomService {
+        +addRoom(name: String): void
+        +getAllRooms(): List<Room>
+        +addArtworkToRoom(roomId: String, artworkId: String): void
+    }
+    
+    class RoomServiceImpl implements RoomService {
+        -roomRepository: RoomRepository
+        -artworkRepository: ArtworkRepository
+    }
+    
+    interface ValuationService {
+        +getTotalValuation(): double
+        +getTotalArtworkCount(): int
+    }
+    
+    class ValuationServiceImpl implements ValuationService {
+        -artworkRepository: ArtworkRepository
+    }
+}
+
+' ============================================
+' RELACIONES SERVICE
+' ============================================
+ArtworkService <|.. ArtworkServiceImpl
+ArtworkServiceImpl --> ArtworkRepository
+
+RestorationService <|.. RestorationServiceImpl
+RestorationServiceImpl --> ArtworkRepository
+RestorationServiceImpl --> LoanRepository
+
+LoanService <|.. LoanServiceImpl
+LoanServiceImpl --> LoanRepository
+LoanServiceImpl --> ArtworkRepository
+LoanServiceImpl --> MuseumRepository
+
+MuseumService <|.. MuseumServiceImpl
+MuseumServiceImpl --> MuseumRepository
+
+RoomService <|.. RoomServiceImpl
+RoomServiceImpl --> RoomRepository
+RoomServiceImpl --> ArtworkRepository
+
+ValuationService <|.. ValuationServiceImpl
+ValuationServiceImpl --> ArtworkRepository
+
+' ============================================
+' PAQUETE SECURITY
+' ============================================
+package "security" #DDDDDD {
+    
+    interface AuthenticationService {
+        +login(username: String, password: String): User
+        +logout(): void
+        +getCurrentUser(): User
+    }
+    
+    class AuthenticationServiceImpl implements AuthenticationService {
+        -userRepository: UserRepository
+    }
+    
+    interface PermissionChecker {
+        +canDirector(): boolean
+        +canChiefRestorer(): boolean
+        +canCatalogManager(): boolean
+        +canVisitor(): boolean
+        +requireDirector(): void
+        +requireChiefRestorer(): void
+    }
+    
+    class PermissionCheckerImpl implements PermissionChecker {
+        -currentUser: User
+    }
+}
+
+AuthenticationServiceImpl --> UserRepository
+PermissionCheckerImpl --> AuthenticationService
+
+' ============================================
+' PAQUETE GUI
+' ============================================
+package "gui" #DDDDDD {
+    
+    class MainGUI {
+        -artworkRepository: ArtworkRepository
+        -museumRepository: MuseumRepository
+        -userRepository: UserRepository
+        -loanRepository: LoanRepository
+        -roomRepository: RoomRepository
+        -artworkService: ArtworkService
+        -restorationService: RestorationService
+        -loanService: LoanService
+        -valuationService: ValuationService
+        -museumService: MuseumService
+        -roomService: RoomService
+        -authenticationService: AuthenticationService
+        -permissionChecker: PermissionChecker
+        -currentUser: User
+        -cardLayout: CardLayout
+        -mainPanel: JPanel
+        -lblUserInfo: JLabel
+        +MainGUI()
+        +showLoginPanel(): void
+        +showMainMenu(): void
+        +showCatalogPanel(): void
+        +showRestorationPanel(): void
+        +showLoanPanel(): void
+        +showValuationPanel(): void
+        +showMuseumPanel(): void
+        +showBajasPanel(): void
+        +showVisitorViewPanel(): void
+    }
+    
+    class ColorConstants {
+        +PRIMARY_BLUE: Color
+        +LIGHT_BLUE: Color
+        +DARK_BLUE: Color
+        +BLACK: Color
+        +WHITE: Color
+    }
+}
+
+MainGUI --> ArtworkService
+MainGUI --> RestorationService
+MainGUI --> LoanService
+MainGUI --> ValuationService
+MainGUI --> MuseumService
+MainGUI --> RoomService
+MainGUI --> AuthenticationService
+MainGUI --> PermissionChecker
+MainGUI --> ColorConstants
+
+' ============================================
+' LEYENDA
+' ============================================
+legend right
+  |= Símbolo |= Significado |
+  |<|-- Herencia (extends) |
+  *-- Composición |
+  --> Depencia |
+  <|.. Implementación de interfaz |
+endlegend
+
+@enduml

@@ -22,4 +22,6 @@ public interface ArtworkService {
     Artwork findArtworkById(String id);
     List<Artwork> getAllArtworks();
     List<Artwork> getArtworksByStatus(ArtworkStatus status);
+    void bajaArtwork(String id);
+    List<Artwork> getArtworksDadosDeBaja();
 }

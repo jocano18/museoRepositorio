@@ -1,15 +1,14 @@
 package gui;
 
-import model.*;
-import repository.*;
-import service.*;
-import security.*;
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import model.*;
+import repository.*;
+import security.*;
+import service.*;
 
 public class MainGUI extends JFrame {
     private final ArtworkRepository artworkRepository;
@@ -33,14 +32,12 @@ public class MainGUI extends JFrame {
     private JLabel lblUserInfo;
     
     public MainGUI() {
-        // Initialize repositories
         this.artworkRepository = new InMemoryArtworkRepository();
         this.museumRepository = new InMemoryMuseumRepository();
         this.userRepository = new InMemoryUserRepository();
         this.loanRepository = new InMemoryLoanRepository();
         this.roomRepository = new InMemoryRoomRepository();
         
-        // Initialize services
         this.artworkService = new ArtworkServiceImpl(artworkRepository);
         this.restorationService = new RestorationServiceImpl(artworkRepository, loanRepository);
         this.loanService = new LoanServiceImpl(loanRepository, artworkRepository, museumRepository);
@@ -50,25 +47,18 @@ public class MainGUI extends JFrame {
         this.authenticationService = new AuthenticationServiceImpl(userRepository);
         this.permissionChecker = new PermissionCheckerImpl(authenticationService);
         
-        // Initialize default data
         initializeDefaultData();
-        
-        // Setup GUI
         setupFrame();
         setupMenuBar();
-        
-        // Show login panel
         showLoginPanel();
     }
     
     private void initializeDefaultData() {
-        // Default users
         userRepository.save(new User("director", "director123", UserRole.DIRECTOR));
         userRepository.save(new User("restorer", "restorer123", UserRole.CHIEF_RESTORER));
         userRepository.save(new User("catalog", "catalog123", UserRole.CATALOG_MANAGER));
         userRepository.save(new User("visitor", "visitor123", UserRole.VISITOR));
         
-        // Sample artworks
         artworkService.addPainting("Picasso", "Modern", 50000.0, 
                 LocalDate.of(1930, 5, 15), LocalDate.of(2020, 1, 10),
                 "Cubism", "Oil on canvas");
@@ -84,17 +74,14 @@ public class MainGUI extends JFrame {
         artworkService.addOtherObject("Unknown", "Baroque", 25000.0,
                 LocalDate.of(1700, 1, 1), LocalDate.of(2017, 8, 15));
         
-        // Sample museums
         museumService.addMuseum("Louvre", "Paris, France");
         museumService.addMuseum("Metropolitan", "New York, USA");
         museumService.addMuseum("British Museum", "London, UK");
         
-        // Sample rooms
         roomService.addRoom("Renaissance Hall");
         roomService.addRoom("Modern Art Gallery");
         roomService.addRoom("Sculpture Court");
         
-        // Place artworks in rooms
         String renaissanceHallId = roomRepository.findByName("Renaissance Hall").get().getId();
         String modernArtGalleryId = roomRepository.findByName("Modern Art Gallery").get().getId();
         String sculptureCourtId = roomRepository.findByName("Sculpture Court").get().getId();
@@ -120,18 +107,17 @@ public class MainGUI extends JFrame {
         mainPanel = new JPanel(cardLayout);
         mainPanel.setBackground(ColorConstants.LIGHT_BLUE);
         
-        // Header panel
         JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(ColorConstants.PRIMARY_BLUE);
+        headerPanel.setBackground(ColorConstants.LIGHT_BLUE);
         headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         
         JLabel lblTitle = new JLabel("Museo - Sistema de Gestión");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 24));
-        lblTitle.setForeground(ColorConstants.WHITE);
+        lblTitle.setForeground(ColorConstants.BLACK);
         
         lblUserInfo = new JLabel("No conectado");
         lblUserInfo.setFont(new Font("Arial", Font.PLAIN, 14));
-        lblUserInfo.setForeground(ColorConstants.WHITE);
+        lblUserInfo.setForeground(ColorConstants.BLACK);
         
         headerPanel.add(lblTitle, BorderLayout.WEST);
         headerPanel.add(lblUserInfo, BorderLayout.EAST);
@@ -166,7 +152,7 @@ public class MainGUI extends JFrame {
         
         JLabel lblLoginTitle = new JLabel("INICIO DE SESIÓN");
         lblLoginTitle.setFont(new Font("Arial", Font.BOLD, 22));
-        lblLoginTitle.setForeground(ColorConstants.DARK_BLUE);
+        lblLoginTitle.setForeground(ColorConstants.BLACK);
         lblLoginTitle.setHorizontalAlignment(SwingConstants.CENTER);
         
         JPanel formPanel = new JPanel(new GridBagLayout());
@@ -217,7 +203,7 @@ public class MainGUI extends JFrame {
         });
         
         JLabel lblHint = new JLabel("Usuarios: director, restorer, catalog, visitor");
-        lblHint.setForeground(ColorConstants.DARK_BLUE);
+        lblHint.setForeground(ColorConstants.BLACK);
         lblHint.setFont(new Font("Arial", Font.ITALIC, 11));
         
         gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
@@ -256,7 +242,7 @@ public class MainGUI extends JFrame {
         
         JLabel lblWelcome = new JLabel("Bienvenido, " + currentUser.getUsername());
         lblWelcome.setFont(new Font("Arial", Font.BOLD, 20));
-        lblWelcome.setForeground(ColorConstants.DARK_BLUE);
+        lblWelcome.setForeground(ColorConstants.BLACK);
         
         JPanel buttonsPanel = new JPanel(new GridLayout(0, 2, 15, 15));
         buttonsPanel.setBackground(ColorConstants.LIGHT_BLUE);
@@ -276,9 +262,9 @@ public class MainGUI extends JFrame {
             buttonsPanel.add(createMenuButton("Gestión de Préstamos", e -> showLoanPanel()));
             buttonsPanel.add(createMenuButton("Valoración Total", e -> showValuationPanel()));
             buttonsPanel.add(createMenuButton("Gestión de Museos", e -> showMuseumPanel()));
+            buttonsPanel.add(createMenuButton("Obras Dadas de Baja", e -> showBajasPanel()));
         }
         
-        // All users can view artworks by room
         buttonsPanel.add(createMenuButton("Ver Obras por Salas", e -> showVisitorViewPanel()));
         
         menuPanel.add(lblWelcome, BorderLayout.NORTH);
@@ -298,7 +284,7 @@ public class MainGUI extends JFrame {
         
         JLabel lblTitle = new JLabel("Gestión de Catálogo de Obras");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 18));
-        lblTitle.setForeground(ColorConstants.DARK_BLUE);
+        lblTitle.setForeground(ColorConstants.BLACK);
         
         String[] columns = {"ID", "Tipo", "Autor", "Período", "Valor", "Estado"};
         DefaultTableModel tableModel = new DefaultTableModel(columns, 0) {
@@ -312,7 +298,7 @@ public class MainGUI extends JFrame {
         table.setBackground(ColorConstants.WHITE);
         table.setForeground(ColorConstants.BLACK);
         table.setFont(new Font("Arial", Font.PLAIN, 12));
-        table.getTableHeader().setBackground(ColorConstants.PRIMARY_BLUE);
+        table.getTableHeader().setBackground(ColorConstants.BLACK);
         table.getTableHeader().setForeground(ColorConstants.WHITE);
         table.getTableHeader().setFont(new Font("Arial", Font.BOLD, 12));
         
@@ -339,23 +325,90 @@ public class MainGUI extends JFrame {
             int row = table.getSelectedRow();
             if (row >= 0) {
                 String id = (String) tableModel.getValueAt(row, 0);
-                artworkService.deleteArtwork(id);
-                loadArtworkTable(tableModel);
+                String fullId = null;
+                for (Artwork a : artworkService.getAllArtworks()) {
+                    if (a.getId().startsWith(id)) {
+                        fullId = a.getId();
+                        break;
+                    }
+                }
+                if (fullId != null) {
+                    int confirm = JOptionPane.showConfirmDialog(this,
+                        "¿Está seguro de eliminar esta obra?\nEsta acción no se puede deshacer.",
+                        "Confirmar Eliminación",
+                        JOptionPane.YES_NO_OPTION);
+                    if (confirm == JOptionPane.YES_OPTION) {
+                        artworkService.deleteArtwork(fullId);
+                        loadArtworkTable(tableModel);
+                    }
+                }
+            }
+        });
+        
+        JButton btnBaja = createBlueButton("Dar de Baja");
+        btnBaja.addActionListener(e -> {
+            int row = table.getSelectedRow();
+            if (row >= 0) {
+                String idPrefix = (String) tableModel.getValueAt(row, 0);
+                String fullId = null;
+                for (Artwork a : artworkService.getAllArtworks()) {
+                    if (a.getId().startsWith(idPrefix)) {
+                        fullId = a.getId();
+                        break;
+                    }
+                }
+                
+                if (fullId != null) {
+                    Artwork artwork = artworkService.findArtworkById(fullId);
+                    
+                    if (artwork.getStatus() == ArtworkStatus.LOANED) {
+                        JOptionPane.showMessageDialog(this, 
+                            "No se puede dar de baja una obra prestada", 
+                            "Error", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                    
+                    int confirm = JOptionPane.showConfirmDialog(this,
+                        "¿Está seguro de dar de baja esta obra dañada?",
+                        "Confirmar Baja",
+                        JOptionPane.YES_NO_OPTION);
+                    
+                    if (confirm == JOptionPane.YES_OPTION) {
+                        try {
+                            artworkService.bajaArtwork(fullId);
+                            loadArtworkTable(tableModel);
+                            JOptionPane.showMessageDialog(this, "Obra dada de baja correctamente");
+                        } catch (Exception ex) {
+                            JOptionPane.showMessageDialog(this, ex.getMessage(), 
+                                "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                }
             }
         });
         
         JButton btnBack = createBlueButton("Volver");
         btnBack.addActionListener(e -> showMainMenu());
         
-        buttonPanel.add(btnAddPainting);
-        buttonPanel.add(btnAddSculpture);
-        buttonPanel.add(btnAddOther);
-        buttonPanel.add(btnDelete);
-        buttonPanel.add(btnBack);
+        JPanel topButtonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
+        topButtonPanel.setBackground(ColorConstants.LIGHT_BLUE);
+        topButtonPanel.add(btnAddPainting);
+        topButtonPanel.add(btnAddSculpture);
+        topButtonPanel.add(btnAddOther);
+        topButtonPanel.add(btnDelete);
+        
+        if (permissionChecker.canDirector()) {
+            topButtonPanel.add(btnBaja);
+        }
+        
+        JPanel bottomButtonPanel = new JPanel();
+        bottomButtonPanel.setBackground(ColorConstants.LIGHT_BLUE);
+        bottomButtonPanel.add(btnBack);
         
         panel.add(lblTitle, BorderLayout.NORTH);
         panel.add(scrollPane, BorderLayout.CENTER);
-        panel.add(buttonPanel, BorderLayout.SOUTH);
+        panel.add(topButtonPanel, BorderLayout.SOUTH);
+        panel.add(bottomButtonPanel, BorderLayout.AFTER_LAST_LINE);
         
         mainPanel.add(panel, "CATALOG");
         cardLayout.show(mainPanel, "CATALOG");
@@ -364,6 +417,9 @@ public class MainGUI extends JFrame {
     private void loadArtworkTable(DefaultTableModel model) {
         model.setRowCount(0);
         for (Artwork artwork : artworkService.getAllArtworks()) {
+            if (artwork.getStatus() == ArtworkStatus.DADA_DE_BAJA) {
+                continue;
+            }
             model.addRow(new Object[]{
                 artwork.getId().substring(0, 8),
                 artwork.getArtworkType(),
@@ -493,7 +549,7 @@ public class MainGUI extends JFrame {
         
         JLabel lblTitle = new JLabel("Gestión de Restauraciones");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 18));
-        lblTitle.setForeground(ColorConstants.DARK_BLUE);
+        lblTitle.setForeground(ColorConstants.BLACK);
         
         String[] columns = {"ID", "Autor", "Estado", "Última Restauración"};
         DefaultTableModel tableModel = new DefaultTableModel(columns, 0) {
@@ -507,12 +563,15 @@ public class MainGUI extends JFrame {
         table.setBackground(ColorConstants.WHITE);
         table.setForeground(ColorConstants.BLACK);
         table.setFont(new Font("Arial", Font.PLAIN, 12));
-        table.getTableHeader().setBackground(ColorConstants.PRIMARY_BLUE);
+        table.getTableHeader().setBackground(ColorConstants.BLACK);
         table.getTableHeader().setForeground(ColorConstants.WHITE);
         
         JScrollPane scrollPane = new JScrollPane(table);
         
         for (Artwork artwork : artworkService.getAllArtworks()) {
+            if (artwork.getStatus() == ArtworkStatus.DADA_DE_BAJA) {
+                continue;
+            }
             String lastRestoration = "";
             if (!artwork.getRestorationHistory().isEmpty()) {
                 Restoration last = artwork.getRestorationHistory()
@@ -612,6 +671,48 @@ public class MainGUI extends JFrame {
             showRestorationPanel();
         });
         
+        // Botón para dar de baja obra dañada que no se puede reparar
+        JButton btnBaja = createBlueButton("Dar de Baja");
+        btnBaja.addActionListener(e -> {
+            int row = table.getSelectedRow();
+            if (row >= 0) {
+                String id = (String) tableModel.getValueAt(row, 0);
+                String fullId = null;
+                for (Artwork a : artworkService.getAllArtworks()) {
+                    if (a.getId().startsWith(id)) {
+                        fullId = a.getId();
+                        break;
+                    }
+                }
+                if (fullId != null) {
+                    Artwork artwork = artworkService.findArtworkById(fullId);
+                    if (artwork.getStatus() == ArtworkStatus.LOANED) {
+                        JOptionPane.showMessageDialog(this, 
+                            "No se puede dar de baja una obra prestada", 
+                            "Error", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                    
+                    int confirm = JOptionPane.showConfirmDialog(this,
+                        "¿Está seguro de dar de baja esta obra dañada?\n" +
+                        "Esta acción no se puede deshacer.",
+                        "Confirmar Baja",
+                        JOptionPane.YES_NO_OPTION);
+                    
+                    if (confirm == JOptionPane.YES_OPTION) {
+                        try {
+                            artworkService.bajaArtwork(fullId);
+                            showRestorationPanel();
+                            JOptionPane.showMessageDialog(this, "Obra dada de baja correctamente");
+                        } catch (Exception ex) {
+                            JOptionPane.showMessageDialog(this, ex.getMessage(), 
+                                "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                }
+            }
+        });
+        
         JButton btnBack = createBlueButton("Volver");
         btnBack.addActionListener(e -> showMainMenu());
         
@@ -619,6 +720,7 @@ public class MainGUI extends JFrame {
         buttonPanel.add(btnCompleteRestoration);
         buttonPanel.add(btnHistory);
         buttonPanel.add(btnAutoProcess);
+        buttonPanel.add(btnBaja);
         buttonPanel.add(btnBack);
         
         panel.add(lblTitle, BorderLayout.NORTH);
@@ -636,7 +738,7 @@ public class MainGUI extends JFrame {
         
         JLabel lblTitle = new JLabel("Gestión de Préstamos");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 18));
-        lblTitle.setForeground(ColorConstants.DARK_BLUE);
+        lblTitle.setForeground(ColorConstants.BLACK);
         
         String[] columns = {"ID", "Obra", "Museo", "Tarifa", "Período", "Estado"};
         DefaultTableModel tableModel = new DefaultTableModel(columns, 0) {
@@ -650,7 +752,7 @@ public class MainGUI extends JFrame {
         table.setBackground(ColorConstants.WHITE);
         table.setForeground(ColorConstants.BLACK);
         table.setFont(new Font("Arial", Font.PLAIN, 12));
-        table.getTableHeader().setBackground(ColorConstants.PRIMARY_BLUE);
+        table.getTableHeader().setBackground(ColorConstants.BLACK);
         table.getTableHeader().setForeground(ColorConstants.WHITE);
         
         for (Loan loan : loanService.getAllLoans()) {
@@ -706,11 +808,21 @@ public class MainGUI extends JFrame {
     
     private void showNewLoanDialog(DefaultTableModel tableModel) {
         JComboBox<String> cmbArtwork = new JComboBox<>();
+        cmbArtwork.setForeground(ColorConstants.BLACK);
+        cmbArtwork.setBackground(ColorConstants.WHITE);
         for (Artwork a : artworkService.getAllArtworks()) {
+            if (a.getStatus() == ArtworkStatus.DADA_DE_BAJA) {
+                continue;
+            }
+            if (a.getStatus() == ArtworkStatus.LOANED) {
+                continue;
+            }
             cmbArtwork.addItem(a.getId().substring(0, 8) + " - " + a.getAuthor());
         }
         
         JComboBox<String> cmbMuseum = new JComboBox<>();
+        cmbMuseum.setForeground(ColorConstants.BLACK);
+        cmbMuseum.setBackground(ColorConstants.WHITE);
         for (Museum m : museumService.getAllMuseums()) {
             cmbMuseum.addItem(m.getName());
         }
@@ -730,8 +842,19 @@ public class MainGUI extends JFrame {
         
         if (option == JOptionPane.OK_OPTION) {
             try {
-                String artworkId = artworkService.getAllArtworks()
-                        .get(cmbArtwork.getSelectedIndex()).getId();
+                String selectedItem = (String) cmbArtwork.getSelectedItem();
+                if (selectedItem == null) {
+                    JOptionPane.showMessageDialog(this, "Debe seleccionar una obra");
+                    return;
+                }
+                String artworkIdPrefix = selectedItem.split(" - ")[0];
+                String artworkId = null;
+                for (Artwork a : artworkService.getAllArtworks()) {
+                    if (a.getId().startsWith(artworkIdPrefix)) {
+                        artworkId = a.getId();
+                        break;
+                    }
+                }
                 Museum museum = museumService.getAllMuseums()
                         .get(cmbMuseum.getSelectedIndex());
                 
@@ -752,7 +875,7 @@ public class MainGUI extends JFrame {
         
         JLabel lblTitle = new JLabel("Valoración Total del Museo");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 18));
-        lblTitle.setForeground(ColorConstants.DARK_BLUE);
+        lblTitle.setForeground(ColorConstants.BLACK);
         
         double total = valuationService.calculateTotalValuation();
         
@@ -764,7 +887,7 @@ public class MainGUI extends JFrame {
         
         JLabel lblTotal = new JLabel("Valor Total: $" + String.format("%,.2f", total));
         lblTotal.setFont(new Font("Arial", Font.BOLD, 32));
-        lblTotal.setForeground(ColorConstants.PRIMARY_BLUE);
+        lblTotal.setForeground(ColorConstants.BLACK);
         
         int totalArtworks = artworkService.getAllArtworks().size();
         JLabel lblCount = new JLabel("Total de Obras: " + totalArtworks);
@@ -797,7 +920,7 @@ public class MainGUI extends JFrame {
         
         JLabel lblTitle = new JLabel("Gestión de Museos Colaboradores");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 18));
-        lblTitle.setForeground(ColorConstants.DARK_BLUE);
+        lblTitle.setForeground(ColorConstants.BLACK);
         
         String[] columns = {"ID", "Nombre", "Dirección"};
         DefaultTableModel tableModel = new DefaultTableModel(columns, 0) {
@@ -810,7 +933,7 @@ public class MainGUI extends JFrame {
         JTable table = new JTable(tableModel);
         table.setBackground(ColorConstants.WHITE);
         table.setForeground(ColorConstants.BLACK);
-        table.getTableHeader().setBackground(ColorConstants.PRIMARY_BLUE);
+        table.getTableHeader().setBackground(ColorConstants.BLACK);
         table.getTableHeader().setForeground(ColorConstants.WHITE);
         
         for (Museum museum : museumService.getAllMuseums()) {
@@ -870,7 +993,7 @@ public class MainGUI extends JFrame {
         
         JLabel lblTitle = new JLabel("Obras por Salas");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 18));
-        lblTitle.setForeground(ColorConstants.DARK_BLUE);
+        lblTitle.setForeground(ColorConstants.BLACK);
         
         JPanel roomsPanel = new JPanel();
         roomsPanel.setLayout(new BoxLayout(roomsPanel, BoxLayout.Y_AXIS));
@@ -886,7 +1009,7 @@ public class MainGUI extends JFrame {
             
             JLabel lblRoomName = new JLabel(room.getName());
             lblRoomName.setFont(new Font("Arial", Font.BOLD, 16));
-            lblRoomName.setForeground(ColorConstants.PRIMARY_BLUE);
+            lblRoomName.setForeground(ColorConstants.BLACK);
             
             JPanel artworksPanel = new JPanel();
             artworksPanel.setLayout(new BoxLayout(artworksPanel, BoxLayout.Y_AXIS));
@@ -924,6 +1047,62 @@ public class MainGUI extends JFrame {
         cardLayout.show(mainPanel, "VISITOR");
     }
     
+    private void showBajasPanel() {
+        JPanel panel = createPanel();
+        panel.setLayout(new BorderLayout(10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        
+        JLabel lblTitle = new JLabel("Obras Dadas de Baja");
+        lblTitle.setFont(new Font("Arial", Font.BOLD, 18));
+        lblTitle.setForeground(ColorConstants.BLACK);
+        
+        String[] columnNames = {"ID", "Autor", "Período", "Tipo", "Valor", "Estado"};
+        DefaultTableModel tableModel = new DefaultTableModel(columnNames, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        
+        JTable table = new JTable(tableModel);
+        table.setBackground(ColorConstants.WHITE);
+        table.setForeground(ColorConstants.BLACK);
+        table.setFont(new Font("Arial", Font.PLAIN, 12));
+        table.getTableHeader().setBackground(ColorConstants.BLACK);
+        table.getTableHeader().setForeground(ColorConstants.WHITE);
+        table.getTableHeader().setFont(new Font("Arial", Font.BOLD, 12));
+        
+        List<Artwork> bajas = artworkService.getArtworksDadosDeBaja();
+        for (Artwork artwork : bajas) {
+            Object[] row = {
+                artwork.getId().substring(0, 8),
+                artwork.getAuthor(),
+                artwork.getPeriod(),
+                artwork.getArtworkType(),
+                "$" + String.format("%,.0f", artwork.getEconomicValue()),
+                artwork.getStatus()
+            };
+            tableModel.addRow(row);
+        }
+        
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.setBorder(BorderFactory.createLineBorder(ColorConstants.BLACK, 2));
+        
+        JButton btnBack = createBlueButton("Volver");
+        btnBack.addActionListener(e -> showMainMenu());
+        
+        JPanel bottomPanel = new JPanel();
+        bottomPanel.setBackground(ColorConstants.LIGHT_BLUE);
+        bottomPanel.add(btnBack);
+        
+        panel.add(lblTitle, BorderLayout.NORTH);
+        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(bottomPanel, BorderLayout.SOUTH);
+        
+        mainPanel.add(panel, "BAJAS");
+        cardLayout.show(mainPanel, "BAJAS");
+    }
+    
     private void logout() {
         authenticationService.logout();
         currentUser = null;
@@ -940,22 +1119,24 @@ public class MainGUI extends JFrame {
     
     private JButton createBlueButton(String text) {
         JButton button = new JButton(text);
-        button.setBackground(ColorConstants.PRIMARY_BLUE);
-        button.setForeground(ColorConstants.WHITE);
+        button.setBackground(ColorConstants.WHITE);
+        button.setForeground(ColorConstants.BLACK);
         button.setFont(new Font("Arial", Font.BOLD, 14));
-        button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(ColorConstants.BLACK, 2),
+                BorderFactory.createEmptyBorder(8, 15, 8, 15)));
         button.setFocusPainted(false);
         return button;
     }
     
     private JButton createMenuButton(String text, java.awt.event.ActionListener listener) {
         JButton button = new JButton("<html><center>" + text + "</center></html>");
-        button.setBackground(ColorConstants.PRIMARY_BLUE);
-        button.setForeground(ColorConstants.WHITE);
+        button.setBackground(ColorConstants.WHITE);
+        button.setForeground(ColorConstants.BLACK);
         button.setFont(new Font("Arial", Font.BOLD, 16));
         button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(ColorConstants.DARK_BLUE, 2),
-                BorderFactory.createEmptyBorder(20, 30, 20, 30)));
+                BorderFactory.createLineBorder(ColorConstants.BLACK, 2),
+                BorderFactory.createEmptyBorder(15, 25, 15, 25)));
         button.setFocusPainted(false);
         button.addActionListener(listener);
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
